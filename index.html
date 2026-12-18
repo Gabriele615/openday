@@ -22,16 +22,6 @@
   --body:'Source Sans 3',system-ui,-apple-system,'Segoe UI',sans-serif;
   color-scheme:light;
 }
-@media (prefers-color-scheme:dark){
-  :root:not([data-theme="light"]){
-    --chiusa:#243145;
-    --bg:#0B1524; --grid:#142238; --ink:#E7EEF8; --muted:#9FB2C8; --sheet:#13223A;
-    --hall:#12373A; --tile:#1D5254; --wood:#4B4030; --seam:rgba(255,255,255,.1);
-    --glass:#2F5F80; --stair:#1B4A47; --desk:#8A6137;
-    --accent:#FF8A3D; --on-accent:#1A1005;
-    color-scheme:dark;
-  }
-}
 :root[data-theme="dark"]{
   --chiusa:#243145;
   --bg:#0B1524; --grid:#142238; --ink:#E7EEF8; --muted:#9FB2C8; --sheet:#13223A;
@@ -450,6 +440,7 @@ body[data-vista="inizio"] .indietro{display:none}
       </svg></span>
       <span>Apri la pianta</span>
     </button>
+    <p class="in-gira">Per vedere la pianta, gira il telefono di lato (verso sinistra).</p>
   </div>
 </section>
 
@@ -520,6 +511,52 @@ dt{overflow-wrap:anywhere}
   </div>
 </div>
 
+<style>
+/* schede più grandi su schermo grande */
+@media (min-width:900px) and (min-height:640px){
+  .pila{max-width:720px}
+  .riga h2,.fascia h2,.titolo-att{font-size:2.8rem}
+  .con-att{font-size:1.55rem}
+  .testo,.evidenza,.rimando p{font-size:1.28rem}
+  .dentro{padding:24px 34px 32px}
+  .medaglia{width:88px;height:88px;font-size:46px}
+  .medaglia svg{width:48px;height:48px}
+  .nota{font-size:1.05rem}
+  .quadro table{font-size:1.12rem}
+  .quadro-sotto{font-size:1.1rem}
+  dt{font-size:16px}
+  dd{font-size:1.18rem}
+  .bott{font-size:1.1rem}
+}
+/* telefono girato di lato (schermo verticale): la pianta è girata di un quarto di giro, e con lei le schede e il tasto Inizio */
+.in-gira{display:none;margin:16px 0 0;color:var(--muted);font-weight:600;font-size:.98rem}
+@media (max-width:700px) and (orientation:portrait){.in-gira{display:block}}
+body.vert .sugg{display:none}
+body.vert #velo{inset:auto;top:0;left:100%;width:var(--vh,100vh);height:var(--vw,100vw);transform-origin:0 0;transform:rotate(90deg);padding:14px 20px}
+body.vert .foglio{max-height:calc(var(--vw,100vw) - 28px)}
+body.vert .indietro{top:12px;left:100%;margin-left:-12px;transform-origin:0 0;transform:rotate(90deg)}
+body.vert .pila{max-width:660px}
+body.vert #corpo:has(>.copertina){display:grid;grid-template-columns:44% 1fr;align-items:start}
+body.vert #corpo:has(>.copertina)>.copertina{grid-column:1;grid-row:1 / span 2;position:sticky;top:0;width:100%;aspect-ratio:4/3;object-fit:cover}
+body.vert #corpo:has(>.copertina)>.riga{grid-column:2;grid-row:1;margin-top:0;padding:16px 60px 0 18px}
+body.vert #corpo:has(>.copertina)>.dentro{grid-column:2;grid-row:2;padding:8px 20px 22px 22px}
+body.vert #corpo:has(>.copertina) .medaglia{width:58px;height:58px;font-size:30px}
+body.vert #corpo:has(>.copertina) .medaglia svg{width:32px;height:32px}
+body.vert #corpo:has(>.copertina) .riga h2{font-size:1.9rem}
+/* telefono tenuto di lato (schermo orizzontale): scheda su due colonne, immagine a sinistra e testo a destra */
+@media (max-height:520px) and (orientation:landscape){
+  #velo{padding:12px 20px}
+  .foglio{max-height:calc(100dvh - 24px)}
+  .pila{max-width:660px}
+  #corpo:has(>.copertina){display:grid;grid-template-columns:44% 1fr;align-items:start}
+  #corpo:has(>.copertina)>.copertina{grid-column:1;grid-row:1 / span 2;position:sticky;top:0;width:100%;aspect-ratio:4/3;object-fit:cover}
+  #corpo:has(>.copertina)>.riga{grid-column:2;grid-row:1;margin-top:0;padding:16px 60px 0 18px}
+  #corpo:has(>.copertina)>.dentro{grid-column:2;grid-row:2;padding:8px 20px 22px 22px}
+  #corpo:has(>.copertina) .medaglia{width:58px;height:58px;font-size:30px}
+  #corpo:has(>.copertina) .medaglia svg{width:32px;height:32px}
+  #corpo:has(>.copertina) .riga h2{font-size:1.9rem}
+}
+</style>
 <script>
 // ---- DATI -------------------------------------------------------------
 // Modifica qui nomi e testi. Per un'aula con attività: colore, testoSu (colore del testo sul colore),
@@ -955,6 +992,9 @@ function adatta(){
   const r = svg.getBoundingClientRect();
   if(!r.width || !r.height) return;
   ruota = r.height > r.width * 1.15;
+  document.body.classList.toggle('vert', ruota);
+  document.documentElement.style.setProperty('--vw', innerWidth + 'px');
+  document.documentElement.style.setProperty('--vh', innerHeight + 'px');
   mondo.setAttribute('transform', ruota ? `rotate(90 ${CENTRO.x} ${CENTRO.y})` : '');
   const b = limiti(), asp = r.width / r.height;
   let w = b.w, hh = b.h;
