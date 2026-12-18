@@ -1,0 +1,1100 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pianta della scuola</title>
+<meta name="claude:search" content="Open Day, percorso di Scienze Umane: schermata di benvenuto con un tasto per aprire la pianta, poi pianta schematica e cliccabile del primo piano del plesso di Via Salvo D'Acquisto (Liceo E. Lussu, Sant'Antioco). Aule a parquet, corridoio a piastrelle menta, scale con porta. Le aule con un'attività (Occhio per occhio!, latino, Indovina chi?, Le regole del gioco di Diritto, Aula STEAM con accoglienza e presentazione dei corsi) sono colorate, hanno un'icona e un fumetto con titolo e classe. Le altre aule sono grigie con la porta chiusa. Toccando un'aula si apre un foglietto con immagine e descrizione. In basso a sinistra, sotto la scritta Liceo E. Lussu, ci sono quattro tasti: Piano di studi (quadro orario settimanale), FSL formazione scuola-lavoro (se ne parla nell'aula 2), Inclusività, una scuola per tutti (se ne parla nell'aula 3) e Iscrizioni (come iscriversi, link a Unica e al sito della scuola), più un tasto Dicci cosa ne pensi che apre il modulo del parere. Le aule da 1 a 4 hanno il numero. Si ingrandisce con le dita. Altri nomi: mappa interattiva, planimetria, cartina della scuola.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* Idea: tavola da disegnatore a colori. Blu inchiostro, corridoio menta a piastrelle, aule in parquet, giallo e verde per le attività, arancio per la scelta. */
+  --navy:#14233F; --yellow:#F4B73F; --green:#1F7A4F; --red:#E5483E;
+  --bg:#F1F8F5; --grid:#D9EBE4;
+  --ink:#14233F; --muted:#485D78; --sheet:#FBFDFC;
+  --hall:#DDF3EA; --tile:#B9DDD0; --chiusa:#D3DAE0;
+  --wood:#EBDDBF; --seam:rgba(20,35,63,.17);
+  --glass:#BFE4F4; --stair:#BFE6D8; --desk:#D9A86C;
+  --accent:#F26B21; --on-accent:#14233F;
+  --display:'Barlow Condensed','Arial Narrow',Arial,sans-serif;
+  --body:'Source Sans 3',system-ui,-apple-system,'Segoe UI',sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --chiusa:#243145;
+    --bg:#0B1524; --grid:#142238; --ink:#E7EEF8; --muted:#9FB2C8; --sheet:#13223A;
+    --hall:#12373A; --tile:#1D5254; --wood:#4B4030; --seam:rgba(255,255,255,.1);
+    --glass:#2F5F80; --stair:#1B4A47; --desk:#8A6137;
+    --accent:#FF8A3D; --on-accent:#1A1005;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --chiusa:#243145;
+  --bg:#0B1524; --grid:#142238; --ink:#E7EEF8; --muted:#9FB2C8; --sheet:#13223A;
+  --hall:#12373A; --tile:#1D5254; --wood:#4B4030; --seam:rgba(255,255,255,.1);
+  --glass:#2F5F80; --stair:#1B4A47; --desk:#8A6137;
+  --accent:#FF8A3D; --on-accent:#1A1005;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;overflow:hidden;background-color:var(--bg);
+  background-image:linear-gradient(var(--grid) 1.5px,transparent 1.5px),linear-gradient(90deg,var(--grid) 1.5px,transparent 1.5px);
+  background-size:40px 40px;color:var(--ink);font:400 17px/1.5 var(--body)}
+button{font:inherit;color:inherit}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.tavola{position:fixed;inset:0;overflow:hidden}
+#mappa{display:block;width:100%;height:100%;touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none}
+#mappa:active{cursor:grabbing}
+
+/* pavimenti e pareti */
+.hall-fill{fill:var(--hall)}
+.tile-l{fill:none;stroke:var(--tile);stroke-width:2}
+.seam{fill:none;stroke:var(--seam);stroke-width:1.6}
+.wall{fill:none;stroke:var(--ink);stroke-width:5;stroke-linejoin:miter;stroke-linecap:square;pointer-events:none}
+.sugg{position:fixed;z-index:3;left:50%;bottom:18px;transform:translateX(-50%);max-width:calc(100vw - 32px);padding:9px 18px;border-radius:999px;background:var(--navy);color:#fff;border:2px solid var(--yellow);font:600 .95rem/1.25 var(--body);text-align:center;box-shadow:0 6px 18px rgba(0,0,0,.35);pointer-events:none;animation:suggIn .5s .9s both;transition:opacity .4s}
+.sugg[hidden]{display:none}
+.sugg.via{opacity:0}
+@keyframes suggIn{from{opacity:0;transform:translate(-50%,16px)}to{opacity:1;transform:translateX(-50%)}}
+@keyframes suggIn2{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@media (min-width:900px){.sugg{left:auto;right:18px;bottom:96px;transform:none;animation-name:suggIn2}}
+.porta path{fill:none;stroke:var(--ink);stroke-width:2.5;stroke-linecap:round;pointer-events:none}
+.parquet{fill:url(#parquet);pointer-events:none}
+
+/* aule */
+.room{cursor:pointer;outline:none}
+.room .shape{fill:var(--wood);stroke:var(--ink);stroke-width:5;stroke-linejoin:miter;transition:fill .15s,filter .15s}
+.room .zona{fill:var(--stair);stroke:none}
+.room:hover .shape{filter:brightness(.94)}
+.room .num{font-family:var(--display);font-weight:600;fill:var(--ink);text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.room .lab{font-family:var(--display);font-weight:500;letter-spacing:.3em;fill:var(--muted);text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.room.attiva .shape{fill:var(--c)}
+.room.attiva .num,.room.attiva .lab{fill:var(--c-on)}
+.room.attiva .ico{color:var(--c-on);pointer-events:none}
+.room.sel .shape{fill:var(--accent)}
+.room.sel .num,.room.sel .lab{fill:var(--on-accent)}
+.room.sel .ico{color:var(--on-accent)}
+.room.sel{filter:drop-shadow(0 8px 10px rgba(242,107,33,.5))}
+.room:focus-visible .shape{stroke:var(--accent);stroke-width:9}
+
+/* aule senza attività: grigie, non toccabili, con la porta chiusa */
+.room.chiusa{cursor:default}
+.room.chiusa .shape{fill:var(--chiusa)}
+.room.chiusa:hover .shape{filter:none}
+.room.chiusa .num,.room.chiusa .lab{fill:var(--muted)}
+.porta-chiusa{fill:var(--sheet);stroke:var(--ink);stroke-width:2.5}
+.maniglia{fill:var(--ink)}
+
+/* scritte nella pianta e tasto del piano di studi */
+.t-open{font-family:var(--display);font-weight:600;font-size:84px;letter-spacing:.06em;fill:var(--navy)}
+.t-scienze{font-family:var(--display);font-weight:600;font-size:64px;letter-spacing:.04em;fill:var(--ink)}
+.t-liceo{font-family:var(--display);font-weight:600;font-size:60px;letter-spacing:.04em;fill:var(--ink)}
+.t-piano{font-family:var(--display);font-weight:500;font-size:22px;letter-spacing:.06em;fill:var(--muted)}
+.t-comune{font-family:var(--display);font-weight:500;font-size:34px;letter-spacing:.08em;fill:var(--muted)}
+.tasto{cursor:pointer;outline:none}
+.tasto .tasto-sh{fill:var(--accent);stroke:var(--ink);stroke-width:4;transition:filter .15s}
+.tasto:hover .tasto-sh{filter:brightness(.94)}
+.tasto:focus-visible .tasto-sh{stroke-width:8}
+.tasto .ico-tasto{color:var(--on-accent);pointer-events:none}
+.t-tasto{font-family:var(--display);font-weight:600;font-size:27px;letter-spacing:.07em;fill:var(--on-accent);dominant-baseline:central;pointer-events:none}
+/* figurine quadrate: adesivo con ombra netta, cerchio con icona e scritta */
+.tasto-ombra{fill:var(--navy);pointer-events:none}
+.tasto-cerchio{fill:#FFF6E0;stroke:var(--navy);stroke-width:3;pointer-events:none}
+.quad{transform:rotate(var(--rot,0deg));transition:transform .18s ease-out}
+.quad:hover{transform:translateY(-5px) rotate(var(--rot,0deg))}
+.quad .ico-tasto{color:var(--navy)}
+.quad .t-tasto{text-anchor:middle;fill:var(--on-accent)}
+.quad .t-a{font-size:26px}
+.quad .t-b{font-size:21px;font-weight:500}
+.tasto[data-id="modulo"] .ig{animation:salta 4.5s 1.2s ease-in-out infinite}
+.room .cifra{font-size:1.75em;font-weight:600;letter-spacing:0}
+.room.tasto.sel .tasto-sh{fill:var(--yellow)}
+/* piccoli movimenti sulle icone dei tasti */
+.tasto[data-id="inclusivita"] .ig{animation:cuore 1.9s ease-in-out infinite}
+.tasto[data-id="fsl"] .ig{animation:salta 4.5s ease-in-out infinite}
+.tasto[data-id="iscrizioni"] .ig{animation:scrive 3.6s ease-in-out infinite}
+@keyframes cuore{0%,60%,100%{transform:scale(1)}15%{transform:scale(1.2)}30%{transform:scale(1)}45%{transform:scale(1.12)}}
+@keyframes salta{0%,60%,100%{transform:none}68%{transform:translateY(-5px) rotate(-7deg)}76%{transform:translateY(0) rotate(5deg)}84%{transform:translateY(-2px) rotate(-2deg)}92%{transform:none}}
+@keyframes scrive{0%,55%,100%{transform:none}65%{transform:translate(3px,-2px) rotate(6deg)}75%{transform:translate(-2px,1px) rotate(-5deg)}85%{transform:translate(2px,-1px) rotate(4deg)}}
+
+/* icone delle aule che si muovono piano */
+.occhio-tutto{transform-box:fill-box;transform-origin:center;animation:sbatte 5s ease-in-out infinite}
+.occhio-iride{animation:guarda 6s ease-in-out infinite}
+@keyframes guarda{0%,12%{transform:translateX(0)}22%,40%{transform:translateX(8px)}52%,70%{transform:translateX(-8px)}82%,100%{transform:translateX(0)}}
+@keyframes sbatte{0%,44%,50%,100%{transform:scaleY(1)}47%{transform:scaleY(.12)}}
+.fz-coperchio{transform-box:fill-box;transform-origin:0% 100%;animation:apre 5.5s ease-in-out infinite}
+@keyframes apre{0%,58%,100%{transform:none}70%,82%{transform:rotate(-16deg)}}
+.fz-scintilla{transform-box:fill-box;transform-origin:center;opacity:0;animation:scintilla 5.5s ease-in-out infinite}
+@keyframes scintilla{0%,66%,100%{opacity:0;transform:scale(.3)}74%{opacity:1;transform:scale(1.15)}84%{opacity:0;transform:scale(.6)}}
+.bil-giogo{transform-box:fill-box;transform-origin:50% 7%;animation:oscilla 4s ease-in-out infinite}
+@keyframes oscilla{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}
+.ingr{transform-box:fill-box;transform-origin:center;animation:gira 16s linear infinite}
+@keyframes gira{to{transform:rotate(360deg)}}
+.stella{transform-box:fill-box;transform-origin:center;animation:brilla 2.2s ease-in-out infinite}
+@keyframes brilla{0%,100%{transform:scale(1);opacity:.85}50%{transform:scale(1.5);opacity:1}}
+.ic-maschera{animation:dondola 6s ease-in-out infinite}
+@keyframes dondola{0%,70%,100%{transform:none}76%{transform:rotate(-9deg)}84%{transform:rotate(7deg)}92%{transform:rotate(-3deg)}}
+
+/* aula indicata da una card (FSL, inclusività) */
+.room.rif .shape{stroke:var(--accent);stroke-width:11}
+.room.rif{filter:drop-shadow(0 0 12px rgba(242,107,33,.85))}
+.room.rif .alone{stroke:var(--accent);animation-duration:1.4s}
+
+/* entrata in scena della pianta */
+#mondo.entra .wall{animation:disegna 1.3s ease-out both}
+@keyframes disegna{from{stroke-dasharray:1;stroke-dashoffset:1}to{stroke-dasharray:1;stroke-dashoffset:0}}
+#mondo.entra .room:not(.tasto){animation:compare .5s ease-out both;animation-delay:calc(var(--i,0)*70ms + 250ms)}
+#mondo.entra .fumetto{animation:fumetto .45s cubic-bezier(.2,1.4,.4,1) both;animation-delay:calc(var(--i,0)*70ms + 650ms)}
+#mondo.entra .tasto{animation:daSinistra .5s ease-out both;animation-delay:calc(var(--i,0)*90ms + 1s)}
+#mondo.entra .scritte{animation:compare .6s ease-out .9s both}
+#mondo.entra #dettagli,#mondo.entra .cattedra{animation:dissolvi .5s ease-out .8s both}
+@keyframes dissolvi{from{opacity:0}to{opacity:1}}
+@keyframes compare{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes fumetto{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:none}}
+@keyframes daSinistra{from{opacity:0;transform:translateX(-50px) rotate(var(--rot,0deg))}to{opacity:1;transform:rotate(var(--rot,0deg))}}
+
+/* attività: alone che pulsa, fumetto */
+.alone{fill:none;stroke:var(--c);stroke-width:4;opacity:.8;pointer-events:none;animation:pulsa 2.6s ease-out infinite}
+@keyframes pulsa{0%{stroke-width:4;opacity:.85}70%{stroke-width:28;opacity:0}100%{stroke-width:28;opacity:0}}
+.room.sel .alone{display:none}
+.bolla{fill:var(--c);stroke:var(--navy);stroke-width:4;stroke-linejoin:round;transition:fill .15s}
+.room:hover .bolla{filter:brightness(.95)}
+.room.sel .bolla{fill:var(--accent)}
+.bolla-t{font-family:var(--display);text-anchor:middle;dominant-baseline:central;pointer-events:none;fill:var(--c-on)}
+.bolla-t1{font-weight:600;font-size:26px;letter-spacing:.07em}
+.bolla-t2{font-weight:500;font-size:22px;letter-spacing:.04em}
+.room.sel .bolla-t{fill:var(--on-accent)}
+
+/* Natale nell'aula 2 */
+.candy{fill:none;stroke-width:4;stroke-dasharray:14 14;pointer-events:none}
+.c-rosso{stroke:var(--red);animation:marciaR 1.8s linear infinite}
+.c-bianco{stroke:#FFF6E0;stroke-dashoffset:14;animation:marciaB 1.8s linear infinite}
+@keyframes marciaR{to{stroke-dashoffset:-28}}
+@keyframes marciaB{from{stroke-dashoffset:14}to{stroke-dashoffset:-14}}
+.badge-n{fill:#FFF6E0;stroke:var(--navy);stroke-width:3;pointer-events:none}
+.ico-albero{color:var(--green);pointer-events:none}
+
+/* scale, cattedre, porte, finestre */
+.scale-use{color:var(--ink);pointer-events:none}
+.room.sel .scale-use{color:var(--on-accent)}
+.ico-lab{font-family:var(--display);font-weight:600;font-size:21px;letter-spacing:.16em;fill:currentColor;text-anchor:middle}
+.cattedra rect.piano{fill:var(--desk);stroke:var(--ink);stroke-width:4}
+.cattedra rect.sedia{fill:var(--sheet);stroke:var(--ink);stroke-width:3.5}
+.varco{fill:var(--hall)}
+.anta{stroke:var(--ink);stroke-width:3;stroke-linecap:round}
+.arco{fill:none;stroke:var(--ink);stroke-width:1.6;stroke-dasharray:5 5;opacity:.65}
+.finestra rect{fill:var(--glass);stroke:var(--ink);stroke-width:2.5}
+.finestra line{stroke:var(--ink);stroke-width:1.5}
+</style>
+<main class="tavola">
+  <h2 class="sr">Pianta del primo piano del plesso di Via Salvo D’Acquisto</h2>
+  <svg id="mappa" viewBox="-20 -190 1620 1240" role="group" aria-label="Pianta schematica della scuola">
+    <defs>
+      <pattern id="piastrelle" width="36" height="36" patternUnits="userSpaceOnUse">
+        <path class="tile-l" d="M36 0H0V36"/>
+      </pattern>
+      <pattern id="parquet" width="80" height="40" patternUnits="userSpaceOnUse">
+        <path class="seam" d="M0 0H80M0 20H80M40 0V20M0 20V40M80 20V40"/>
+      </pattern>
+      <filter id="ombra" x="-4%" y="-8%" width="108%" height="118%">
+        <feDropShadow dx="0" dy="9" stdDeviation="10" flood-color="#0b1a28" flood-opacity=".3"/>
+      </filter>
+      <!-- scale viste dall'alto: gradini e freccia di salita -->
+      <symbol id="ico-scale" viewBox="0 0 130 130">
+        <g fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M24 12V92M106 12V92"/>
+          <path d="M24 24H54M24 38H54M24 52H54M24 66H54M24 80H54M76 24H106M76 38H106M76 52H106M76 66H106M76 80H106"/>
+          <path d="M65 86V30M52 43L65 28L78 43"/>
+        </g>
+        <text class="ico-lab" x="65" y="118">SCALE</text>
+      </symbol>
+      <symbol id="ico-scalini" viewBox="16 6 98 92">
+        <g fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M24 12V92M106 12V92"/>
+          <path d="M24 26H54M24 44H54M24 62H54M24 80H54M76 26H106M76 44H106M76 62H106M76 80H106"/>
+          <path d="M65 86V30M52 43L65 28L78 43"/>
+        </g>
+      </symbol>
+      <!-- maschera, forziere, albero di Natale -->
+      <symbol id="ico-maschera" viewBox="0 0 100 100">
+        <path fill="currentColor" fill-rule="evenodd" d="M14 14H86V50C86 74 69 90 50 90C31 90 14 74 14 50Z M26 42C31 35 43 36 47 44C42 50 30 51 26 42Z M74 42C69 35 57 36 53 44C58 50 70 51 74 42Z M32 62C42 76 58 76 68 62C58 67 42 67 32 62Z"/>
+      </symbol>
+      <symbol id="ico-forziere" viewBox="0 0 100 100">
+        <path class="fz-coperchio" fill="currentColor" d="M12 44C12 25 29 14 50 14C71 14 88 25 88 44Z"/>
+        <path fill="currentColor" fill-rule="evenodd" d="M12 51H88V84H12Z M44 58H56V74H44Z"/>
+        <path class="fz-scintilla" fill="currentColor" d="M88 4L90.5 10L96.5 12L90.5 14L88 20L85.5 14L79.5 12L85.5 10Z"/>
+      </symbol>
+      <symbol id="ico-bilancia" viewBox="0 0 100 100">
+        <g fill="currentColor"><rect x="46" y="22" width="8" height="58"/><rect x="28" y="80" width="44" height="9" rx="2"/><circle cx="50" cy="16" r="8"/></g>
+        <g class="bil-giogo">
+          <g fill="currentColor"><rect x="12" y="24" width="76" height="7" rx="3"/><path d="M4 60H36A16 16 0 0 1 4 60Z"/><path d="M64 60H96A16 16 0 0 1 64 60Z"/></g>
+          <path fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" d="M20 31L7 59M20 31L33 59M80 31L67 59M80 31L93 59"/>
+        </g>
+      </symbol>
+      <symbol id="ico-ingranaggio" viewBox="0 0 100 100">
+        <g class="ingr">
+          <circle cx="50" cy="50" r="24" fill="none" stroke="currentColor" stroke-width="16"/>
+          <circle cx="50" cy="50" r="39" fill="none" stroke="currentColor" stroke-width="14" stroke-dasharray="12.25 12.25"/>
+        </g>
+      </symbol>
+      <symbol id="ico-valigetta" viewBox="0 0 100 100">
+        <path fill="currentColor" fill-rule="evenodd" d="M17 28H83Q92 28 92 37V79Q92 88 83 88H17Q8 88 8 79V37Q8 28 17 28Z M43 52H57V66H43Z"/>
+        <path fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" d="M35 28V20Q35 13 42 13H58Q65 13 65 20V28"/>
+      </symbol>
+      <symbol id="ico-cuore" viewBox="0 0 100 100">
+        <path fill="currentColor" d="M50 90C20 68 7 50 7 33C7 20 17 11 29 11C38 11 46 16 50 24C54 16 62 11 71 11C83 11 93 20 93 33C93 50 80 68 50 90Z"/>
+      </symbol>
+      <symbol id="ico-fumetto" viewBox="0 0 100 100">
+        <path fill="currentColor" fill-rule="evenodd" d="M18 12H82Q92 12 92 22V58Q92 68 82 68H52L30 88V68H18Q8 68 8 58V22Q8 12 18 12Z M24 28H76V36H24Z M24 44H58V52H24Z"/>
+      </symbol>
+      <symbol id="ico-matita" viewBox="0 0 100 100">
+        <path fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" d="M18 84L24 60L66 18Q72 12 78 18L82 22Q88 28 82 34L40 76Z M60 24L76 40 M24 60L40 76"/>
+      </symbol>
+      <symbol id="ico-elenco" viewBox="0 0 100 100">
+        <path fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round" d="M34 26H88M34 50H88M34 74H88"/>
+        <g fill="currentColor"><circle cx="14" cy="26" r="6"/><circle cx="14" cy="50" r="6"/><circle cx="14" cy="74" r="6"/></g>
+      </symbol>
+      <symbol id="ico-occhio" viewBox="0 0 100 100">
+        <g class="occhio-tutto">
+          <path fill="none" stroke="currentColor" stroke-width="8" stroke-linejoin="round" d="M6 50C22 28 37 20 50 20C63 20 78 28 94 50C78 72 63 80 50 80C37 80 22 72 6 50Z"/>
+          <path class="occhio-iride" fill="currentColor" fill-rule="evenodd" d="M50 33a17 17 0 1 0 .01 0Z M42 43a5 5 0 1 0 .01 0Z"/>
+        </g>
+      </symbol>
+      <symbol id="ico-albero" viewBox="0 0 100 100">
+        <path fill="currentColor" d="M50 14L66 38H57L74 62H62L82 86H18L38 62H26L43 38H34Z"/>
+        <rect fill="currentColor" x="44" y="86" width="12" height="9"/>
+        <circle class="stella" cx="50" cy="11" r="6" fill="#F4B73F"/>
+      </symbol>
+    </defs>
+
+    <g id="mondo">
+      <g class="scritte" aria-hidden="true" style="pointer-events:none">
+        <g transform="rotate(-3 1190 105)">
+          <rect x="930" y="50" width="520" height="112" rx="12" fill="var(--yellow)" stroke="var(--navy)" stroke-width="5"/>
+          <text class="t-open" x="1190" y="135" text-anchor="middle">OPEN DAY</text>
+        </g>
+        <text class="t-scienze" x="945" y="252">SCIENZE UMANE</text>
+        <rect x="945" y="276" width="170" height="9" rx="4.5" fill="var(--accent)"/>
+        <rect x="40" y="538" width="90" height="7" rx="3.5" fill="var(--accent)"/>
+        <text class="t-liceo" x="40" y="612">LICEO E. LUSSU</text>
+        <text class="t-comune" x="40" y="654">Sant’Antioco</text>
+        <text class="t-piano" x="40" y="688">Primo piano · plesso di Via Salvo D’Acquisto</text>
+      </g>
+      <!-- tasti informativi: quattro figurine quadrate sotto la scritta del liceo -->
+      <g class="room tasto quad" data-id="piano-studi" tabindex="0" role="button" aria-label="Piano di studi: quadro orario settimanale" style="--rot:-2deg;transform-origin:115px 787px">
+        <rect class="tasto-ombra" x="46" y="719" width="150" height="150" rx="22"/>
+        <rect class="tasto-sh" x="40" y="712" width="150" height="150" rx="22"/>
+        <circle class="tasto-cerchio" cx="115" cy="768" r="36"/>
+        <g class="ig" style="transform-origin:115px 768px"><use class="ico-tasto" href="#ico-elenco" x="92" y="745" width="46" height="46"/></g>
+        <text class="t-tasto t-a" x="115" y="824">PIANO</text>
+        <text class="t-tasto t-b" x="115" y="848">DI STUDI</text>
+      </g>
+      <g class="room tasto quad" data-id="fsl" tabindex="0" role="button" aria-label="FSL, formazione scuola-lavoro" style="--rot:2deg;transform-origin:281px 787px">
+        <rect class="tasto-ombra" x="212" y="719" width="150" height="150" rx="22"/>
+        <rect class="tasto-sh" x="206" y="712" width="150" height="150" rx="22"/>
+        <circle class="tasto-cerchio" cx="281" cy="768" r="36"/>
+        <g class="ig" style="transform-origin:281px 768px"><use class="ico-tasto" href="#ico-valigetta" x="258" y="745" width="46" height="46"/></g>
+        <text class="t-tasto t-a" x="281" y="824">FSL</text>
+        <text class="t-tasto t-b" x="281" y="848">SCUOLA-LAVORO</text>
+      </g>
+      <g class="room tasto quad" data-id="inclusivita" tabindex="0" role="button" aria-label="Inclusività: una scuola per tutti" style="--rot:2deg;transform-origin:115px 953px">
+        <rect class="tasto-ombra" x="46" y="885" width="150" height="150" rx="22"/>
+        <rect class="tasto-sh" x="40" y="878" width="150" height="150" rx="22"/>
+        <circle class="tasto-cerchio" cx="115" cy="934" r="36"/>
+        <g class="ig" style="transform-origin:115px 934px"><use class="ico-tasto" href="#ico-cuore" x="92" y="911" width="46" height="46"/></g>
+        <text class="t-tasto t-a" x="115" y="1004">INCLUSIVITÀ</text>
+      </g>
+      <g class="room tasto quad" data-id="iscrizioni" tabindex="0" role="button" aria-label="Iscrizioni: come iscriversi" style="--rot:-2deg;transform-origin:281px 953px">
+        <rect class="tasto-ombra" x="212" y="885" width="150" height="150" rx="22"/>
+        <rect class="tasto-sh" x="206" y="878" width="150" height="150" rx="22"/>
+        <circle class="tasto-cerchio" cx="281" cy="934" r="36"/>
+        <g class="ig" style="transform-origin:281px 934px"><use class="ico-tasto" href="#ico-matita" x="258" y="911" width="46" height="46"/></g>
+        <text class="t-tasto t-a" x="281" y="1004">ISCRIZIONI</text>
+      </g>
+      <!-- tasto piccolo che apre il modulo del parere, in basso a destra -->
+      <g class="room tasto pill" data-id="modulo" data-href="https://forms.gle/g8zTzmz98qzmS1D79" tabindex="0" role="link" aria-label="Dicci cosa ne pensi: apre il modulo in una nuova scheda">
+        <rect class="tasto-sh" x="1245" y="975" width="320" height="58" rx="14"/>
+        <g class="ig" style="transform-origin:1281px 1004px"><use class="ico-tasto" href="#ico-fumetto" x="1263" y="986" width="36" height="36"/></g>
+        <text class="t-tasto" x="1317" y="1005">DICCI COSA NE PENSI</text>
+      </g>
+    <g filter="url(#ombra)">
+      <!-- corridoi e spazi comuni (piastrelle menta) -->
+      <polygon class="hall-fill" points="23,130 670,130 670,33 897,33 897,195 767,195 767,350 897,350 897,486 767,486 767,615 1563,615 1563,777 670,777 670,227 23,227"/>
+      <polygon fill="url(#piastrelle)" points="23,130 670,130 670,33 897,33 897,195 767,195 767,350 897,350 897,486 767,486 767,615 1563,615 1563,777 670,777 670,227 23,227"/>
+
+      <!-- scale: le due rientranze, chiuse da una porta a due ante -->
+      <g class="room scala" data-id="scale-4" tabindex="0" role="button" aria-label="Scale vicino all'aula 3">
+        <rect class="shape zona" x="767" y="33" width="130" height="162"/>
+        <use class="scale-use" href="#ico-scale" x="767" y="46" width="130" height="130"/>
+      </g>
+      <g class="room scala" data-id="scale-5" tabindex="0" role="button" aria-label="Scale sopra l'aula 4">
+        <rect class="shape zona" x="767" y="350" width="130" height="136"/>
+        <use class="scale-use" href="#ico-scale" x="767" y="353" width="130" height="130"/>
+      </g>
+
+      <path class="wall" pathLength="1" d="M23 227H670V777H1563V615H767V486H897V350H767V195H897V33H670"/>
+      <g class="porta" aria-hidden="true">
+        <path d="M767 33V92M767 136V195"/>
+        <path d="M767 350V396M767 440V486"/>
+      </g>
+
+      <!-- fila in alto a sinistra -->
+      <g class="room" data-id="aula-1" tabindex="0" role="button" aria-label="Aula 1: Occhio per occhio!, con la 3^L">
+        <rect class="shape" x="23" y="33" width="162" height="97"/>
+        <text class="lab" font-size="17" x="104" y="57">AULA</text>
+      </g>
+      <g class="room" data-id="aula-2" tabindex="0" role="button" aria-label="Aula 2: Qui quaerit, invenit! con la 5^L">
+        <rect class="shape" x="185" y="33" width="162" height="97"/>
+        <text class="lab" font-size="17" x="266" y="57">AULA</text>
+      </g>
+      <g class="room" data-id="aula-grigia" tabindex="0" role="button" aria-label="Aula">
+        <rect class="shape" x="347" y="33" width="162" height="97"/>
+        <text class="lab" font-size="17" x="428" y="57">AULA</text>
+      </g>
+      <g class="room" data-id="aula-3" tabindex="0" role="button" aria-label="Aula 3: Chi è chist? con la 2^L">
+        <rect class="shape" x="509" y="33" width="161" height="97"/>
+        <text class="lab" font-size="17" x="590" y="57">AULA</text>
+      </g>
+
+      <!-- fila in basso, dall'angolo in poi -->
+      <g class="room" data-id="aula-4" tabindex="0" role="button" aria-label="Aula 4: Le regole del gioco spiegate da chi ha appena iniziato, con la 1^F">
+        <rect class="shape" x="767" y="486" width="256" height="129"/>
+        <text class="lab" font-size="18" x="895" y="516">AULA</text>
+      </g>
+      <g class="room" data-id="aula-6" tabindex="0" role="button" aria-label="Aula 6">
+        <rect class="shape" x="1023" y="486" width="180" height="129"/>
+        <text class="lab" font-size="18" x="1113" y="516">AULA</text>
+      </g>
+      <g class="room" data-id="aula-7" tabindex="0" role="button" aria-label="Aula 7">
+        <rect class="shape" x="1203" y="486" width="180" height="129"/>
+        <text class="lab" font-size="18" x="1293" y="516">AULA</text>
+      </g>
+      <g class="room" data-id="aula-8" tabindex="0" role="button" aria-label="Aula 8">
+        <rect class="shape" x="1383" y="486" width="180" height="129"/>
+        <text class="lab" font-size="18" x="1473" y="516">AULA</text>
+      </g>
+
+      <!-- stanza grande in fondo -->
+      <g class="room" data-id="stanza-9" tabindex="0" role="button" aria-label="Aula STEAM: Accoglienza e presentazione dei corsi">
+        <rect class="shape" x="670" y="777" width="230" height="150"/>
+        <text class="lab" font-size="20" x="785" y="807">AULA</text><text class="num" font-size="34" x="785" y="859">STEAM</text>
+      </g>
+
+      <!-- cattedre: la prima a fianco delle prime scale, la seconda all'angolo -->
+      <g class="cattedra" aria-hidden="true">
+        <rect class="piano" x="735" y="205" width="32" height="76" rx="3"/>
+        <rect class="piano" x="670" y="617" width="33" height="72" rx="3"/>
+      </g>
+
+      <!-- porte e finestre, disegnate dallo script -->
+      <g id="dettagli" aria-hidden="true" style="pointer-events:none"></g>
+    </g>
+    </g>
+  </svg>
+</main>
+<p class="sugg" id="sugg" role="status" hidden></p>
+
+<style>
+.indietro{position:fixed;z-index:4;top:12px;left:12px;padding:8px 16px 8px 12px;border:0;border-radius:999px;background:var(--sheet);color:var(--ink);font:600 1rem/1.2 var(--body);cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.28)}
+.indietro:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+body[data-vista="inizio"] .indietro{display:none}
+
+.inizio{position:fixed;inset:0;z-index:8;overflow:auto;background-color:var(--bg);
+  background-image:linear-gradient(var(--grid) 1.5px,transparent 1.5px),linear-gradient(90deg,var(--grid) 1.5px,transparent 1.5px);background-size:40px 40px}
+.inizio[hidden]{display:none}
+.in-wrap{max-width:640px;margin:0 auto;padding:36px 22px 56px;animation:sale .5s cubic-bezier(.2,.9,.3,1.1) both}
+.in-eyebrow{display:inline-block;margin:0 0 14px;padding:5px 15px 3px;border-radius:999px;background:var(--yellow);color:var(--navy);font:600 1.05rem/1.25 var(--display);letter-spacing:.2em;text-transform:uppercase;transform:rotate(-2deg)}
+.inizio h1{margin:0 0 20px;font:600 clamp(2.7rem,11vw,3.9rem)/.92 var(--display);text-transform:uppercase;letter-spacing:.01em;text-wrap:balance}
+.inizio h1::after{content:"";display:block;width:84px;height:7px;margin-top:16px;border-radius:4px;background:var(--accent)}
+.in-lead{margin:0 0 10px;font:600 1.3rem/1.35 var(--body)}
+.in-wrap p{margin:0 0 10px}
+.in-wrap .in-piano{margin-top:14px;color:var(--muted);font-weight:600}
+.vai{display:inline-flex;align-items:center;gap:14px;margin-top:24px;padding:10px 24px 10px 12px;border:0;border-radius:18px;background:var(--accent);color:var(--on-accent);
+  font:600 1.35rem/1.1 var(--display);letter-spacing:.06em;text-transform:uppercase;text-align:left;cursor:pointer;box-shadow:0 10px 22px -10px rgba(10,24,38,.55);transition:transform .2s;animation:respira 2.8s ease-in-out infinite}
+.vai:hover{transform:translateY(-2px) rotate(-.6deg)}
+.vai:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.vai-ic{flex:none;width:78px;height:52px;padding:6px 8px;border-radius:10px;background:var(--sheet)}
+.vai-ic svg{display:block;width:100%;height:100%}
+@keyframes respira{0%,100%{box-shadow:0 10px 22px -10px rgba(10,24,38,.55),0 0 0 0 rgba(242,107,33,.6)}55%{box-shadow:0 10px 22px -10px rgba(10,24,38,.55),0 0 0 12px rgba(242,107,33,0)}}
+</style>
+<button type="button" class="indietro" id="indietro" aria-label="Torna alla schermata iniziale"><span aria-hidden="true">&lsaquo;</span> Inizio</button>
+<section class="inizio" id="inizio" aria-labelledby="in-titolo">
+  <div class="in-wrap">
+    <p class="in-eyebrow">Open Day</p>
+    <h1 id="in-titolo">Percorso di Scienze Umane</h1>
+    <p class="in-lead">Benvenuto nel percorso di Scienze Umane creato per l&rsquo;Open Day!</p>
+    <p>Esplora la pianta e tocca le aule colorate: in ognuna ti aspetta un&rsquo;attivit&agrave; preparata dai nostri studenti, per scoprire una parte del liceo e le materie caratterizzanti dell&rsquo;indirizzo.</p>
+    <p>In ogni aula troverai anche un docente di Scienze Umane, che ti racconter&agrave; altri aspetti dell&rsquo;indirizzo.</p>
+    <p class="in-piano">La pianta mostra il primo piano del plesso di Via Salvo D&rsquo;Acquisto.</p>
+    <button type="button" class="vai" id="apri-pianta" aria-label="Apri la pianta del primo piano del plesso di Via Salvo D’Acquisto">
+      <span class="vai-ic"><svg viewBox="0 0 120 80" aria-hidden="true" focusable="false">
+        <path d="M6 16H50V42H112V62H38V28H6Z" fill="var(--hall)" stroke="var(--ink)" stroke-width="3.5" stroke-linejoin="round"/>
+        <g stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round">
+          <rect x="6" y="3" width="11" height="13" fill="#7B5CD6"/><rect x="17" y="3" width="11" height="13" fill="#1F7A4F"/>
+          <rect x="28" y="3" width="11" height="13" fill="var(--chiusa)"/><rect x="39" y="3" width="11" height="13" fill="#F4B73F"/>
+          <rect x="50" y="29" width="22" height="13" fill="#3AB4C8"/><rect x="72" y="29" width="14" height="13" fill="var(--chiusa)"/>
+          <rect x="86" y="29" width="13" height="13" fill="var(--chiusa)"/><rect x="99" y="29" width="13" height="13" fill="var(--chiusa)"/>
+          <rect x="38" y="62" width="19" height="13" fill="#D93A2F"/>
+        </g>
+      </svg></span>
+      <span>Apri la pianta</span>
+    </button>
+  </div>
+</section>
+
+<style>
+#velo{position:fixed;inset:0;display:grid;place-items:center;padding:24px 20px;background:rgba(10,24,38,.55);backdrop-filter:blur(3px);z-index:10}
+#velo[hidden]{display:none}
+
+/* foglietto */
+.pila{position:relative;width:100%;max-width:560px;--c:#F4B73F;--on:#14233F;animation:sale .42s cubic-bezier(.2,.9,.3,1.18) both}
+@keyframes sale{from{opacity:0;transform:translate(-30px,60px) rotate(-5deg) scale(.9)}to{opacity:1;transform:none}}
+.pila.esce{animation:esce .22s ease-in both}
+@keyframes esce{to{opacity:0;transform:translate(26px,44px) rotate(4deg) scale(.92)}}
+.pila::before{content:"";position:absolute;inset:8px -9px -9px 9px;background:var(--c);border-radius:16px;transform:rotate(2.2deg);box-shadow:0 20px 40px -18px rgba(0,0,0,.5)}
+.foglio{position:relative;z-index:1;max-height:calc(100dvh - 56px);overflow:auto;background:var(--sheet);border-radius:14px;outline:none}
+.nastro{position:absolute;z-index:3;top:-13px;left:50%;width:112px;height:28px;margin-left:-56px;transform:rotate(-3.5deg);background:var(--c);opacity:.92;border-radius:2px;box-shadow:0 2px 6px rgba(0,0,0,.25);animation:attacca .45s .22s cubic-bezier(.2,.9,.3,1.3) both}
+@keyframes attacca{from{opacity:0;transform:translateY(-22px) rotate(-12deg) scaleX(.5)}to{opacity:.92;transform:rotate(-3.5deg)}}
+.chiudi{position:absolute;z-index:4;top:12px;right:12px;width:42px;height:42px;display:grid;place-items:center;background:var(--sheet);border:0;border-radius:50%;font-size:28px;line-height:1;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+.chiudi:hover{background:var(--wood)}
+.chiudi:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.copertina{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:var(--wood)}
+.riga{display:flex;align-items:flex-end;gap:14px;padding:0 22px;margin-top:-36px;position:relative}
+.fascia{display:flex;align-items:center;gap:14px;padding:22px 64px 22px 22px;background:var(--c);--ft:var(--on)}
+.fascia.navy{background:var(--navy);--ft:#fff}
+.medaglia{flex:none;width:72px;height:72px;display:grid;place-items:center;border-radius:50%;border:4px solid var(--sheet);background:var(--c);color:var(--on);font:600 38px/1 var(--display)}
+.medaglia svg{width:40px;height:40px}
+.riga h2,.fascia h2{margin:0;font:600 2.1rem/1 var(--display);text-transform:uppercase;letter-spacing:.03em;text-wrap:balance}
+.riga h2{padding-bottom:6px}
+.fascia h2{color:var(--ft)}
+.dentro{padding:18px 24px 26px}
+.titolo-att{margin:0;font:600 2.1rem/1 var(--display);text-transform:uppercase;letter-spacing:.04em}
+.con-att{margin:4px 0 10px;font:500 1.25rem/1.2 var(--display);letter-spacing:.05em;color:var(--accent)}
+.testo{margin:0;font-size:1.06rem}
+.nota{display:inline-flex;align-items:center;gap:8px;margin:14px 0 0;padding:5px 12px 5px 8px;border-radius:999px;background:var(--green);color:#fff;font:600 .9rem var(--body)}
+.nota svg{width:22px;height:22px;padding:3px;border-radius:50%;background:#FFF6E0;color:var(--green)}
+dl{margin:16px 0 0;display:grid;gap:12px}
+.quadro-sotto{margin:0 0 10px;color:var(--muted);font:600 .95rem var(--display);letter-spacing:.14em;text-transform:uppercase}
+.scorri{overflow-x:auto;border-radius:10px}
+.quadro table{width:100%;border-collapse:collapse;font-size:.92rem}
+.quadro th,.quadro td{padding:6px 7px;text-align:center;border-bottom:1px solid var(--seam)}
+.quadro th:first-child,.quadro td:first-child{text-align:left}
+.quadro thead th{background:var(--accent);color:var(--on-accent);font:600 1rem/1.2 var(--display);letter-spacing:.06em;border:0}
+.quadro thead tr:first-child th{background:transparent;color:var(--muted);font-size:.8rem;padding-bottom:2px}
+.quadro tr.evid td{background:rgba(244,183,63,.3);font-weight:600}
+.quadro tfoot td{background:var(--accent);color:var(--on-accent);font-weight:600;border:0}
+.nota-quadro{margin:10px 0 0;color:var(--muted);font-size:.82rem;line-height:1.4}
+dt{font:600 14px var(--display);letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+dd{margin:2px 0 0}
+.segnaposto{color:var(--muted);font-style:italic}
+.testo + .testo{margin-top:10px}
+.evidenza{margin:16px 0 0;padding:12px 14px;border-left:6px solid var(--accent);border-radius:6px 12px 12px 6px;background:rgba(244,183,63,.28);font:600 1.08rem/1.4 var(--body)}
+.azioni{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0 0}
+.bott{display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border:0;border-radius:999px;background:var(--accent);color:var(--on-accent);font:600 1rem/1.2 var(--body);text-decoration:none;cursor:pointer;box-shadow:0 3px 8px rgba(0,0,0,.2)}
+.bott.sec{background:var(--sheet);color:var(--ink);box-shadow:inset 0 0 0 2.5px var(--ink)}
+.bott:hover{filter:brightness(.95)}
+.bott:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.rimando{margin:16px 0 0;padding:12px 14px;border-radius:12px;background:var(--hall)}
+.rimando p{margin:0 0 10px;font-size:1rem}
+.rimando .bott{padding:7px 14px}
+dd a{color:var(--ink);font-weight:600;overflow-wrap:anywhere}
+.pila{min-width:0}
+dt{overflow-wrap:anywhere}
+</style>
+<div id="velo" hidden>
+  <div class="pila" id="scheda" role="dialog" aria-modal="true" aria-labelledby="sch-titolo">
+    <span class="nastro" aria-hidden="true"></span>
+    <button type="button" class="chiudi" id="chiudi" aria-label="Chiudi">&times;</button>
+    <div class="foglio" id="foglio" tabindex="-1"><div id="corpo"></div></div>
+  </div>
+</div>
+
+<script>
+// ---- DATI -------------------------------------------------------------
+// Modifica qui nomi e testi. Per un'aula con attività: colore, testoSu (colore del testo sul colore),
+// icona (maschera | forziere), immagine, e attivita:{titolo, con, testo}.
+const STANZE = [
+  {id:'aula-1', sigla:'1', nome:'Aula 1', posizione:'Prima aula della fila in alto a sinistra, lungo il corridoio in alto.',
+   colore:'#7B5CD6', testoSu:'#FFFFFF', icona:'occhio', fumettoT:-146, fumettoPl:106, fumettoSinistra:-10, fumettoPunta:45,
+   immagine:'img/occhio-per-occhio.jpg', altImmagine:'Occhio per occhio! con la 3^L: un grande occhio di carta circondato da illusioni ottiche, scacchiere, cubi impossibili e ragazzi che osservano.',
+   attivita:{
+     titolo:'Occhio per occhio!',
+     con:'con la 3^L',
+     testo:'Vi proponiamo alcuni piccoli esperimenti di psicologia dedicati alla percezione visiva. Scopriremo insieme che vedere non significa semplicemente ricevere immagini attraverso gli occhi: il nostro cervello elabora, interpreta e organizza continuamente le informazioni che riceve.'
+   }},
+  {id:'aula-2', sigla:'2', nome:'Aula 2', posizione:'Seconda aula della fila in alto a sinistra, tra l\u2019aula 1 e l\u2019aula 3.',
+   colore:'#1F7A4F', testoSu:'#FFFFFF', icona:'forziere', festivo:true, nota:'Aula addobbata per Natale',
+   rimando:{testo:'In quest\u2019aula puoi anche chiedere informazioni sulla formazione scuola-lavoro (FSL).', etichetta:'Scopri la formazione scuola-lavoro', id:'fsl'},
+   immagine:'img/qui-quaerit.jpg', altImmagine:'Qui quaerit, invenit! con la 5^L: caccia al tesoro in latino, con forziere, mappe e monete.',
+   attivita:{
+     titolo:'Qui quaerit, invenit!',
+     con:'con la 5^L',
+     testo:'Il latino ti sembra difficile? Con noi diventa un gioco! Segui gli indizi di questa caccia al tesoro, traduci i detti dei Romani e scopri quante parole latine usi ogni giorno senza saperlo. Ogni indizio ti porta al successivo, fino alla prova finale. Chi cerca, trova!'
+   }},
+  {id:'aula-3', sigla:'3', nome:'Aula 3', posizione:'Ultima aula della fila in alto, accanto alle scale.',
+   colore:'#F4B73F', testoSu:'#14233F', icona:'maschera',
+   rimando:{testo:'In quest\u2019aula puoi anche chiedere informazioni sull\u2019inclusività.', etichetta:'Una scuola per tutti', id:'inclusivita'},
+   immagine:'img/chi-e-chist.jpg', altImmagine:'Chi è chist? con la 2^L: gioco Indovina chi? con sagome di grandi personaggi, carte e buste.',
+   attivita:{
+     titolo:'Chi è chist?',
+     con:'con la 2^L',
+     testo:'Chi si nasconde dietro il bigliettino? Gioca con noi a Indovina chi? e scopri alcuni grandi personaggi della letteratura e del pensiero. Pesca una curiosità, prova a indovinare di chi si tratta e scopri che cosa c\u2019entra con pedagogia, psicologia, sociologia o antropologia!'
+   }},
+  {id:'aula-4', sigla:'4', nome:'Aula 4', posizione:'Prima aula della fila in basso, proprio all\u2019angolo tra il corridoio centrale e quello lungo.',
+   colore:'#3AB4C8', testoSu:'#14233F', icona:'bilancia', fumettoSinistra:915, fumettoPunta:965, fumettoTitolo:'Le regole del gioco',
+   immagine:'img/regole-del-gioco.jpg', altImmagine:'Le regole del gioco spiegate da chi ha appena iniziato, con la 1^F: bilancia della giustizia, martelletto, dadi e ragazzi con il mantello che salgono le scale.',
+   attivita:{
+     titolo:'Le regole del gioco spiegate da chi ha appena iniziato',
+     con:'con la 1^F',
+     testo:'I ragazzi della classe prima sono pronti a salire in cattedra per presentarvi il Diritto, la disciplina del primo biennio. Scopriremo insieme quali sono gli argomenti chiave e perch\u00e9 capire le regole \u00e8 il primo superpotere per orientarsi nel mondo. Non perdetevi il loro esordio: sar\u00e0 un viaggio chiaro, concreto e pieno di spunti.'
+   }},
+  {id:'aula-grigia', sigla:'', nome:'Aula', chiusa:true, posizione:'Terza aula della fila in alto a sinistra.'},
+  {id:'aula-6', sigla:'6', nome:'Aula 6', chiusa:true, posizione:'Seconda aula della fila in basso, lungo il corridoio lungo.'},
+  {id:'aula-7', sigla:'7', nome:'Aula 7', chiusa:true, posizione:'Terza aula della fila in basso, lungo il corridoio lungo.'},
+  {id:'aula-8', sigla:'8', nome:'Aula 8', chiusa:true, posizione:'Ultima aula della fila in basso, in fondo al corridoio lungo.'},
+  {id:'stanza-9', sigla:'S', nome:'Aula STEAM', posizione:'Stanza grande sotto il corridoio lungo, vicino all\u2019angolo con il corridoio centrale.',
+   colore:'#D93A2F', testoSu:'#FFFFFF', icona:'ingranaggio', iconaDim:40,
+   fumettoSotto:true, fumettoT:961, fumettoPl:26, fumettoSinistra:690, fumettoPunta:785, fumettoTitolo:'Accoglienza', fumettoRiga2:'e presentazione dei corsi',
+   attivita:{titolo:'Accoglienza e presentazione dei corsi', con:'', testo:''}},
+  {id:'piano-studi', sigla:'', nome:'Piano di studi', colore:'#F26B21', testoSu:'#14233F', iconaCard:'elenco', tabella:true, tasto:true, posizione:''},
+  {id:'fsl', sigla:'', nome:'Formazione scuola-lavoro', colore:'#F26B21', testoSu:'#14233F', iconaCard:'valigetta', tasto:true, senzaDove:true, aula:'aula-2',
+   testo:'Scopri i percorsi di formazione scuola-lavoro (FSL): esperienze che portano quello che si studia fuori dall\u2019aula, a contatto con il mondo del lavoro!',
+   evidenza:'Vuoi saperne di pi\u00f9? Ne parliamo nell\u2019aula 2: vieni a intervistare i ragazzi di quinta!'},
+  {id:'inclusivita', sigla:'', nome:'Una scuola per tutti', colore:'#F26B21', testoSu:'#14233F', iconaCard:'cuore', tasto:true, senzaDove:true, aula:'aula-3',
+   testo:'Ognuno ha il proprio modo di imparare. Scopri come la scuola lavora per l\u2019inclusivit\u00e0, perch\u00e9 tutti possano partecipare e sentirsi parte della classe, rendendo accessibile ci\u00f2 che \u00e8 solo apparentemente complicato.',
+   evidenza:'Hai domande o curiosit\u00e0? Vieni a chiederle nell\u2019aula 3.'},
+  {id:'iscrizioni', sigla:'', nome:'Come iscriversi', colore:'#F26B21', testoSu:'#14233F', iconaCard:'matita', tasto:true, senzaDove:true,
+   testo:'Le iscrizioni alla prima classe si fanno online, sulla piattaforma Unica del Ministero dell\u2019Istruzione e del Merito. Si entra con le credenziali SPID, CIE, CNS o eIDAS di un genitore (o di chi ha la responsabilit\u00e0 genitoriale).',
+   extra:['Le date ufficiali le stabilisce ogni anno il Ministero: controllale sul sito della scuola o su Unica prima di iniziare. Meglio verificare per tempo che SPID o CIE funzionino, cos\u00ec non si perde tempo nei primi giorni.'],
+   links:[{t:'Vai alla piattaforma Unica', href:'https://unica.istruzione.gov.it/it/orientamento/iscrizioni'}, {t:'Sito della scuola', href:'https://istitutoglobalesantantioco.edu.it'}],
+   contatti:[['Segreteria', '0781 83095', 'tel:078183095'], ['Email', 'caic87700n@istruzione.it', 'mailto:caic87700n@istruzione.it']]},
+  {id:'scale-4', sigla:'S', nome:'Scale vicino all\u2019aula 3', colore:'#7ED6BF', testoSu:'#14233F', iconaCard:'scalini',
+   posizione:'Rientranza accanto all\u2019aula 3, dove il corridoio in alto incontra quello centrale. Si entra da una porta.',
+   etichetta:'A cosa servono',
+   attivita:'Scale che portano a questa parte del piano e scale che portano al piano di sopra.'},
+  {id:'scale-5', sigla:'S', nome:'Scale sopra l\u2019aula 4', colore:'#7ED6BF', testoSu:'#14233F', iconaCard:'scalini',
+   posizione:'Rientranza del corridoio centrale, dopo la prima cattedra e sopra l\u2019aula 4. Si entra da una porta.',
+   etichetta:'A cosa servono',
+   attivita:'Anche qui ci sono delle scale.'}
+];
+
+// Quadro orario settimanale: [disciplina, ore per anno I-V ('' = nessuna ora)].
+const QUADRO = [
+  ['Lingua e letteratura italiana',['4','4','4','4','4']],
+  ['Lingua e cultura latina',['3','3','2','2','2']],
+  ['Storia e Geografia',['3','3','','','']],
+  ['Storia',['','','2','2','2']],
+  ['Filosofia',['','','3','3','3']],
+  ['Scienze Umane*',['4','4','5','5','5'],true],
+  ['Diritto ed Economia',['2','2','','','']],
+  ['Lingua e Cultura Straniera',['3','3','3','3','3']],
+  ['Matematica**',['3','3','2','2','2']],
+  ['Fisica',['','','2','2','2']],
+  ['Scienze Naturali ***',['2','2','2','2','2']],
+  ['Storia dell\u2019Arte',['','','2','2','2']],
+  ['Scienze Motorie e Sportive',['2','2','2','2','2']],
+  ['Religione cattolica o attivit\u00e0 alternative',['1','1','1','1','1']]
+];
+const TOTALE = ['27','27','30','30','30'];
+const NOTE_QUADRO = '*Antropologia, Pedagogia, Psicologia e Sociologia \u00b7 **Con informatica al primo biennio \u00b7 ***Biologia, Chimica, Scienze della Terra';
+
+// Porte delle aule: [centro x, y della parete, verso (1 giù, -1 su), cerniera (s sinistra, d destra)].
+// Posizioni indicative: da correggere con i veri ingressi.
+const PORTE = [
+  [104,130,1,'s','aula-1'],[266,130,1,'s','aula-2'],[428,130,1,'s','aula-grigia'],[590,130,1,'s','aula-3'],
+  [895,615,1,'s','aula-4'],[1113,615,1,'s','aula-6'],[1293,615,1,'s','aula-7'],[1473,615,1,'s','aula-8'],
+  [785,777,-1,'s','stanza-9']
+];
+// Finestre sui muri esterni: [x, y, h (orizzontale) o v (verticale)].
+const FINESTRE = [
+  [64,33,'h'],[144,33,'h'],[226,33,'h'],[388,33,'h'],[468,33,'h'],[550,33,'h'],[630,33,'h'],[23,82,'v'],
+  [1073,486,'h'],[1153,486,'h'],[1253,486,'h'],[1333,486,'h'],[1433,486,'h'],[1513,486,'h'],[1563,550,'v'],
+  [740,927,'h'],[830,927,'h'],[670,852,'v'],[900,852,'v']
+];
+
+// ---- UTILITÀ ------------------------------------------------------------
+const NS = 'http://www.w3.org/2000/svg';
+const $ = s => document.querySelector(s);
+const el = (tag, attrs, parent) => {
+  const e = document.createElementNS(NS, tag);
+  for(const k in attrs) e.setAttribute(k, attrs[k]);
+  if(parent) parent.append(e);
+  return e;
+};
+const h = (tag, cls, txt) => {
+  const e = document.createElement(tag);
+  if(cls) e.className = cls;
+  if(txt != null) e.textContent = txt;
+  return e;
+};
+const svgUse = id => {
+  const s = document.createElementNS(NS, 'svg');
+  s.setAttribute('aria-hidden', 'true');
+  const u = document.createElementNS(NS, 'use');
+  u.setAttribute('href', '#' + id);
+  s.append(u);
+  return s;
+};
+const PER_ID = Object.fromEntries(STANZE.map(s => [s.id, s]));
+
+// ---- DISEGNO DEI DETTAGLI -----------------------------------------------
+const bolle = [];
+
+function pathBolla(cx, T, bw, bh, pl, px, sotto){
+  const l = cx - bw/2, r = cx + bw/2, b = T + bh, q = 9;
+  if(sotto) return `M${l+q} ${T}H${px-20}L${px} ${T-pl}L${px+20} ${T}H${r-q}Q${r} ${T} ${r} ${T+q}V${b-q}Q${r} ${b} ${r-q} ${b}H${l+q}Q${l} ${b} ${l} ${b-q}V${T+q}Q${l} ${T} ${l+q} ${T}Z`;
+  return `M${l+q} ${T}H${r-q}Q${r} ${T} ${r} ${T+q}V${b-q}Q${r} ${b} ${r-q} ${b}H${px+20}L${px} ${b+pl}L${px-20} ${b}H${l+q}Q${l} ${b} ${l} ${b-q}V${T+q}Q${l} ${T} ${l+q} ${T}Z`;
+}
+function misuraBolle(){
+  bolle.forEach(b => {
+    const bw = Math.max(b.t1.getComputedTextLength(), b.t2.getComputedTextLength()) + 54;
+    const cx = b.sx != null ? b.sx + bw/2 : b.cx;
+    b.t1.setAttribute('x', cx); b.t2.setAttribute('x', cx);
+    b.path.setAttribute('d', pathBolla(cx, b.T, bw, 62, b.pl, b.px, b.sotto));
+    // il fumetto compare "uscendo" dalla punta
+    b.gf.style.transformOrigin = `${b.px}px ${b.sotto ? b.T - b.pl : b.T + 62 + b.pl}px`;
+  });
+}
+// I tasti in basso a sinistra prendono la larghezza della loro scritta.
+function misuraTasti(){
+  document.querySelectorAll('.tasto').forEach(g => {
+    if(g.classList.contains('quad')){
+      // le scritte delle figurine si rimpiccioliscono, se serve, per stare dentro il quadrato
+      g.querySelectorAll('.t-tasto').forEach(t => {
+        t.style.fontSize = '';
+        const len = t.getComputedTextLength(), fs = parseFloat(getComputedStyle(t).fontSize);
+        if(len > 126) t.style.fontSize = (fs * 126 / len) + 'px';
+      });
+      return;
+    }
+    const t = g.querySelector('.t-tasto'), r = g.querySelector('.tasto-sh');
+    if(!t || !r) return;
+    r.setAttribute('width', Math.ceil((+t.getAttribute('x') - +r.getAttribute('x')) + t.getComputedTextLength() + 24));
+  });
+}
+function misuraTutto(){ misuraBolle(); misuraTasti(); }
+
+const NUM_MAX = 4;   // numero sulla pianta: aule da 1 a NUM_MAX
+function conNumero(s){ const n = +s.sigla; return n >= 1 && n <= NUM_MAX; }
+function aggiungiNumero(lab, s){
+  if(!lab || !conNumero(s)) return;
+  const t = el('tspan', {class:'cifra', dx:6}, lab); t.textContent = s.sigla;
+}
+function decoraAttivita(s){
+  const g = document.querySelector(`.room[data-id="${s.id}"]`);
+  if(!g) return;
+  const sh = g.querySelector('.shape');
+  const x = +sh.getAttribute('x'), y = +sh.getAttribute('y'), w = +sh.getAttribute('width'), hh = +sh.getAttribute('height');
+  g.classList.add('attiva');
+  g.style.setProperty('--c', s.colore);
+  g.style.setProperty('--c-on', s.testoSu || '#14233F');
+  g.insertBefore(el('rect', {class:'alone', x, y, width:w, height:hh}), g.firstChild);
+  // "AULA" in alto e il simbolo sotto, al centro. Solo l'Aula STEAM ha anche la scritta STEAM.
+  const mx = x + w/2, lab = g.querySelector('.lab'), num = g.querySelector('.num');
+  let is, iy;
+  if(num){
+    lab.setAttribute('x', mx); lab.setAttribute('y', y + 25);
+    num.setAttribute('x', mx); num.setAttribute('y', y + 62);
+    is = s.iconaDim || 44; iy = y + hh*0.79;
+  } else {
+    const nn = conNumero(s);
+    lab.setAttribute('x', mx); lab.setAttribute('y', y + hh*(nn ? 0.25 : 0.27)); lab.setAttribute('font-size', Math.round(hh*0.2));
+    is = s.iconaDim || Math.min(nn ? 42 : 46, hh*0.46); iy = y + hh*(nn ? 0.71 : 0.68);
+    aggiungiNumero(lab, s);
+  }
+  const gi = el('g', {class:'ig ic-' + s.icona}, g);
+  gi.style.transformOrigin = `${mx}px ${iy + is/2}px`;
+  el('use', {class:'ico', href:'#ico-' + s.icona, x:mx - is/2, y:iy - is/2, width:is, height:is}, gi);
+  if(s.festivo){
+    const i = 10;
+    el('rect', {class:'candy c-rosso', x:x+i, y:y+i, width:w-2*i, height:hh-2*i, rx:3}, g);
+    el('rect', {class:'candy c-bianco', x:x+i, y:y+i, width:w-2*i, height:hh-2*i, rx:3}, g);
+    const bx = x + w - 18, by = y;
+    el('circle', {class:'badge-n', cx:bx, cy:by, r:22}, g);
+    el('use', {class:'ico-albero', href:'#ico-albero', x:bx-16, y:by-17, width:32, height:32}, g);
+  }
+  // Il fumetto sta sopra l'aula, centrato. Con fumettoSinistra parte da quel punto; fumettoT, fumettoPl e fumettoPunta lo regolano a mano.
+  const cx = x + w/2, T = s.fumettoT ?? y - 97, pl = s.fumettoPl ?? 24, px = s.fumettoPunta ?? cx;
+  const gf = el('g', {class:'fumetto'}, g);
+  const path = el('path', {class:'bolla', d:''}, gf);
+  const t1 = el('text', {class:'bolla-t bolla-t1', x:cx, y:T+22}, gf);
+  t1.textContent = (s.fumettoTitolo || s.attivita.titolo).toUpperCase();
+  const t2 = el('text', {class:'bolla-t bolla-t2', x:cx, y:T+48}, gf);
+  t2.textContent = s.fumettoRiga2 || s.attivita.con;
+  bolle.push({gf, path, t1, t2, cx, T, pl, px, sx:s.fumettoSinistra, sotto:!!s.fumettoSotto});
+}
+
+function decoraChiusa(s){
+  const g = document.querySelector(`.room[data-id="${s.id}"]`);
+  if(!g) return;
+  const sh = g.querySelector('.shape');
+  const x = +sh.getAttribute('x'), y = +sh.getAttribute('y'), w = +sh.getAttribute('width'), hh = +sh.getAttribute('height');
+  g.classList.add('chiusa');
+  g.removeAttribute('tabindex');
+  g.setAttribute('role', 'img');
+  g.setAttribute('aria-label', s.nome + ', chiusa');
+  const lab = g.querySelector('.lab');
+  if(lab){ lab.setAttribute('x', x + w/2); lab.setAttribute('y', y + hh/2); lab.setAttribute('font-size', Math.round(hh*0.2)); aggiungiNumero(lab, s); }
+}
+
+function decora(){
+  const dett = $('#dettagli');
+  STANZE.filter(s => s.chiusa).forEach(decoraChiusa);
+  document.querySelectorAll('.room:not(.chiusa) .shape:not(.zona)').forEach(sh => {
+    sh.after(el('rect', {class:'parquet', x:sh.getAttribute('x'), y:sh.getAttribute('y'), width:sh.getAttribute('width'), height:sh.getAttribute('height')}));
+  });
+  PORTE.forEach(([cx, y, v, c, id]) => {
+    const g = el('g', {}, dett);
+    if(PER_ID[id]?.chiusa){
+      el('rect', {class:'porta-chiusa', x:cx-21, y:y-4, width:42, height:8, rx:2}, g);
+      el('circle', {class:'maniglia', cx:cx+13, cy:y, r:2.6}, g);
+      return;
+    }
+    el('rect', {class:'varco', x:cx-21, y:y-6, width:42, height:12}, g);
+    const hx = c === 's' ? cx-21 : cx+21, ox = c === 's' ? cx+21 : cx-21;
+    const sweep = ((v === 1) === (c === 's')) ? 1 : 0;
+    el('line', {class:'anta', x1:hx, y1:y, x2:hx, y2:y+42*v}, g);
+    el('path', {class:'arco', d:`M${ox} ${y}A42 42 0 0 ${sweep} ${hx} ${y+42*v}`}, g);
+  });
+  FINESTRE.forEach(([x, y, o]) => {
+    const g = el('g', {class:'finestra'}, dett);
+    if(o === 'h'){
+      el('rect', {x:x-22, y:y-6, width:44, height:12}, g);
+      el('line', {x1:x-22, y1:y, x2:x+22, y2:y}, g);
+    } else {
+      el('rect', {x:x-6, y:y-22, width:12, height:44}, g);
+      el('line', {x1:x, y1:y-22, x2:x, y2:y+22}, g);
+    }
+  });
+  STANZE.filter(s => s.attivita && typeof s.attivita === 'object' && !s.tasto).forEach(decoraAttivita);
+  // ordine di comparsa per l'entrata in scena
+  document.querySelectorAll('.room:not(.tasto)').forEach((g, i) => g.style.setProperty('--i', i));
+  document.querySelectorAll('.tasto').forEach((g, i) => g.style.setProperty('--i', i));
+  misuraTutto();
+}
+
+// ---- SCHEDA (foglietto) ---------------------------------------------------
+const velo = $('#velo'), scheda = $('#scheda'), foglio = $('#foglio'), corpo = $('#corpo'), chiudiBtn = $('#chiudi');
+let scelta = null, ultimo = null, vistaCorrente = 'inizio';
+const salva = () => { try{ window.claude?.hot?.snapshot(() => ({scelta, vista:vistaCorrente})); }catch(e){} };
+
+function evidenzia(id){
+  document.querySelectorAll('.room:not(.chiusa)').forEach(g => {
+    const on = g.dataset.id === id;
+    g.classList.toggle('sel', on); g.setAttribute('aria-pressed', on);
+  });
+}
+
+function tabellaQuadro(){
+  const wrap = h('div', 'quadro');
+  wrap.append(h('p', 'quadro-sotto', 'Quadro orario settimanale'));
+  const sc = h('div', 'scorri'), t = h('table');
+  t.createCaption().className = 'sr'; t.caption.textContent = 'Ore settimanali per disciplina e per anno di corso';
+  const th = h('thead');
+  const r1 = h('tr');
+  r1.append(h('th'), Object.assign(h('th', null, '1\u00b0 biennio'), {colSpan:2}), Object.assign(h('th', null, '2\u00b0 biennio'), {colSpan:2}), h('th'));
+  const r2 = h('tr'); r2.append(h('th', null, 'Discipline'));
+  ['I','II','III','IV','V'].forEach(a => r2.append(h('th', null, a)));
+  th.append(r1, r2);
+  const tb = h('tbody');
+  QUADRO.forEach(([nome, ore, evid]) => {
+    const r = h('tr', evid ? 'evid' : null);
+    r.append(h('td', null, nome)); ore.forEach(o => r.append(h('td', null, o)));
+    tb.append(r);
+  });
+  const tf = h('tfoot'), rt = h('tr');
+  rt.append(h('td', null, 'Totale ore settimanali')); TOTALE.forEach(o => rt.append(h('td', null, o)));
+  tf.append(rt);
+  t.append(th, tb, tf);
+  sc.append(t);
+  wrap.append(sc, h('p', 'nota-quadro', NOTE_QUADRO));
+  return wrap;
+}
+
+function disegnaScheda(s){
+  corpo.replaceChildren();
+  scheda.style.setProperty('--c', s.colore || '#F4B73F');
+  scheda.style.setProperty('--on', s.testoSu || '#14233F');
+  const att = s.attivita, ogg = att && typeof att === 'object';
+  const medaglia = h('div', 'medaglia');
+  const ic = s.iconaCard || s.icona;
+  if(ic) medaglia.append(svgUse('ico-' + ic)); else medaglia.textContent = s.sigla;
+  const titolo = h('h2', null, s.nome); titolo.id = 'sch-titolo';
+  if(s.immagine){
+    const img = h('img', 'copertina'); img.src = s.immagine; img.alt = s.altImmagine || ''; img.decoding = 'async';
+    const riga = h('div', 'riga'); riga.append(medaglia, titolo);
+    corpo.append(img, riga);
+  } else {
+    const fa = h('div', 'fascia' + (s.colore ? '' : ' navy')); fa.append(medaglia, titolo);
+    corpo.append(fa);
+  }
+  const dentro = h('div', 'dentro');
+  if(ogg){
+    if(!s.immagine){
+      if(att.titolo) dentro.append(h('h3', 'titolo-att', att.titolo));
+      if(att.con) dentro.append(h('p', 'con-att', att.con));
+    }
+    if(att.testo) dentro.append(h('p', 'testo', att.testo));
+  }
+  // card dei tasti informativi: testo, frase in evidenza, link, contatti
+  if(s.testo) dentro.append(h('p', 'testo', s.testo));
+  (s.extra || []).forEach(t => dentro.append(h('p', 'testo', t)));
+  if(s.evidenza) dentro.append(h('p', 'evidenza', s.evidenza));
+  if(s.nota){
+    const n = h('p', 'nota'); n.append(svgUse('ico-albero'), document.createTextNode(s.nota)); dentro.append(n);
+  }
+  if(s.tabella){ dentro.append(tabellaQuadro()); corpo.append(dentro); return; }
+  if(s.links || s.aula){
+    const az = h('div', 'azioni');
+    (s.links || []).forEach(l => {
+      const a = h('a', 'bott', l.t + ' \u2197'); a.href = l.href; a.target = '_blank'; a.rel = 'noopener noreferrer'; az.append(a);
+    });
+    if(s.aula){
+      const b = h('button', 'bott', 'Mostrami l\u2019aula ' + PER_ID[s.aula].sigla + ' sulla pianta'); b.type = 'button';
+      b.addEventListener('click', () => chiudi()); az.append(b);
+    }
+    dentro.append(az);
+  }
+  if(s.rimando){
+    const r = h('div', 'rimando'); r.append(h('p', null, s.rimando.testo));
+    const b = h('button', 'bott sec', s.rimando.etichetta + ' \u203a'); b.type = 'button';
+    b.addEventListener('click', () => apri(s.rimando.id)); r.append(b);
+    dentro.append(r);
+  }
+  const dl = h('dl');
+  const voci = [];
+  if(!s.senzaDove) voci.push(['Dove si trova', s.posizione, false]);
+  if(!ogg && !s.senzaDove) voci.push([s.etichetta || 'Cosa si fa qui', att || 'Da definire', !att]);
+  voci.forEach(([k, v, seg]) => {
+    const d = h('div'); const dt = h('dt', null, k); const dd = h('dd', seg ? 'segnaposto' : null, v);
+    d.append(dt, dd); dl.append(d);
+  });
+  (s.contatti || []).forEach(([k, v, href]) => {
+    const d = h('div'); const dd = h('dd'); const a = h('a', null, v); a.href = href; dd.append(a);
+    d.append(h('dt', null, k), dd); dl.append(d);
+  });
+  if(dl.childNodes.length) dentro.append(dl);
+  corpo.append(dentro);
+}
+
+// L'aula indicata da una card (FSL, inclusività) si evidenzia sulla pianta.
+let tRif = null, tChiude = null;
+const riduci = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+function rif(id){
+  clearTimeout(tRif);
+  document.querySelectorAll('.room.rif').forEach(g => g.classList.remove('rif'));
+  if(id){ const g = document.querySelector(`.room[data-id="${id}"]`); if(g) g.classList.add('rif'); }
+}
+
+function apri(id, daLink){
+  const s = PER_ID[id];
+  if(!s || s.chiusa || (scelta === id && !velo.hidden && !tChiude)) return;
+  if(tChiude){ clearTimeout(tChiude); tChiude = null; scheda.classList.remove('esce'); }
+  if(velo.hidden) ultimo = document.activeElement;
+  scelta = id;
+  evidenzia(id);
+  rif(s.aula || null);
+  nascondiSugg();
+  disegnaScheda(s);
+  velo.hidden = false;
+  scheda.style.animation = 'none'; void scheda.offsetWidth; scheda.style.animation = '';
+  foglio.scrollTop = 0;
+  try{ foglio.focus({preventScroll:true}); }catch(e){}
+  if(!daLink){ try{ if(location.hash !== '#' + id) location.hash = id; }catch(e){} }
+  salva();
+}
+
+function fineChiusura(){
+  clearTimeout(tChiude); tChiude = null;
+  velo.hidden = true; scheda.classList.remove('esce');
+}
+function chiudi(daLink, subito){
+  if(tChiude){ if(subito) fineChiusura(); return; }
+  if(velo.hidden) return;
+  const r = PER_ID[scelta] && PER_ID[scelta].aula;
+  scelta = null;
+  evidenzia(null);
+  if(r){ clearTimeout(tRif); tRif = setTimeout(() => rif(null), 6000); } else rif(null);
+  if(subito || riduci()) velo.hidden = true;
+  else { scheda.classList.add('esce'); tChiude = setTimeout(fineChiusura, 230); }
+  if(!daLink){ try{ location.hash = 'pianta'; }catch(e){} }
+  try{ ultimo && ultimo.focus && ultimo.focus({preventScroll:true}); }catch(e){}
+  salva();
+}
+
+// ---- PIANTA: adattamento allo schermo, zoom e spostamento con le dita ------------
+const svg = $('#mappa'), mondo = $('#mondo');
+const BASE = {x:-20, y:-190, w:1620, h:1240}, CENTRO = {x:790, y:430};
+let ruota = false, vb = {...BASE}, fit = {w:BASE.w, h:BASE.h};
+
+function limiti(){
+  return ruota ? {x:CENTRO.x - BASE.h/2, y:CENTRO.y - BASE.w/2, w:BASE.h, h:BASE.w} : BASE;
+}
+function clampa(){
+  const b = limiti();
+  vb.x = vb.w >= b.w ? b.x + b.w/2 - vb.w/2 : Math.min(Math.max(vb.x, b.x - vb.w*.08), b.x + b.w - vb.w*.92);
+  vb.y = vb.h >= b.h ? b.y + b.h/2 - vb.h/2 : Math.min(Math.max(vb.y, b.y - vb.h*.08), b.y + b.h - vb.h*.92);
+}
+function applica(){
+  clampa();
+  svg.setAttribute('viewBox', `${vb.x} ${vb.y} ${vb.w} ${vb.h}`);
+}
+// Su schermo verticale la pianta si ruota di un quarto di giro per riempire lo schermo.
+function adatta(){
+  const r = svg.getBoundingClientRect();
+  if(!r.width || !r.height) return;
+  ruota = r.height > r.width * 1.15;
+  mondo.setAttribute('transform', ruota ? `rotate(90 ${CENTRO.x} ${CENTRO.y})` : '');
+  const b = limiti(), asp = r.width / r.height;
+  let w = b.w, hh = b.h;
+  if(w/hh > asp) hh = w/asp; else w = hh*asp;
+  fit = {w, h:hh};
+  vb = {x:b.x + b.w/2 - w/2, y:b.y + b.h/2 - hh/2, w, h:hh};
+  applica();
+}
+function zoom(fattore, px, py){
+  const r = svg.getBoundingClientRect();
+  const nw = Math.min(fit.w, Math.max(fit.w/5, vb.w / fattore));
+  const f = nw / vb.w;
+  const fx = vb.x + px / r.width * vb.w, fy = vb.y + py / r.height * vb.h;
+  vb = {x:fx - (fx - vb.x)*f, y:fy - (fy - vb.y)*f, w:nw, h:vb.h*f};
+  applica();
+}
+const dita = new Map();
+let mosso = false, ultimaDist = 0;
+const distanza = () => { const [a, b] = [...dita.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
+const centroDita = () => { const [a, b] = [...dita.values()]; return {x:(a.x + b.x)/2, y:(a.y + b.y)/2}; };
+
+function collegaGesti(){
+  svg.addEventListener('pointerdown', e => {
+    nascondiSugg();
+    dita.set(e.pointerId, {x:e.clientX, y:e.clientY, x0:e.clientX, y0:e.clientY});
+    if(dita.size === 1) mosso = false;
+    if(dita.size === 2){ mosso = true; ultimaDist = distanza(); }
+  });
+  svg.addEventListener('pointermove', e => {
+    const p = dita.get(e.pointerId);
+    if(!p) return;
+    const r = svg.getBoundingClientRect();
+    if(dita.size === 1){
+      if(!mosso && Math.hypot(e.clientX - p.x0, e.clientY - p.y0) > 6){
+        mosso = true;
+        try{ svg.setPointerCapture(e.pointerId); }catch(err){}
+      }
+      if(mosso){
+        vb.x -= (e.clientX - p.x) * vb.w / r.width;
+        vb.y -= (e.clientY - p.y) * vb.h / r.height;
+        applica();
+      }
+      p.x = e.clientX; p.y = e.clientY;
+    } else if(dita.size === 2){
+      const prima = centroDita();
+      p.x = e.clientX; p.y = e.clientY;
+      const d = distanza(), c = centroDita();
+      if(ultimaDist > 0) zoom(d / ultimaDist, c.x - r.left, c.y - r.top);
+      vb.x -= (c.x - prima.x) * vb.w / r.width;
+      vb.y -= (c.y - prima.y) * vb.h / r.height;
+      applica();
+      ultimaDist = d;
+    }
+  });
+  const fine = e => {
+    dita.delete(e.pointerId);
+    ultimaDist = 0;
+    if(dita.size === 1){ const p = [...dita.values()][0]; p.x0 = p.x; p.y0 = p.y; }
+  };
+  svg.addEventListener('pointerup', fine);
+  svg.addEventListener('pointercancel', fine);
+  svg.addEventListener('click', e => { if(mosso){ e.stopPropagation(); e.preventDefault(); mosso = false; } }, true);
+  svg.addEventListener('wheel', e => {
+    e.preventDefault(); nascondiSugg();
+    const r = svg.getBoundingClientRect();
+    zoom(Math.exp(-e.deltaY * 0.0015), e.clientX - r.left, e.clientY - r.top);
+  }, {passive:false});
+  svg.addEventListener('dblclick', e => { if(!e.target.closest('.room')) adatta(); });
+  addEventListener('resize', adatta);
+}
+
+// ---- SCHERMATA INIZIALE E PIANTA --------------------------------------------
+// Due viste: 'inizio' (benvenuto con il tasto per aprire la pianta) e 'pianta'. L'indirizzo #pianta apre la pianta, #aula-N apre anche la card.
+let tEntra = null, suggVisto = false, tSugg = null;
+function entra(){
+  if(riduci()) return;
+  mondo.classList.remove('entra'); void mondo.getBoundingClientRect(); mondo.classList.add('entra');
+  clearTimeout(tEntra); tEntra = setTimeout(() => mondo.classList.remove('entra'), 3200);
+}
+function mostraSugg(){
+  if(suggVisto) return;
+  suggVisto = true;
+  const e = $('#sugg');
+  e.textContent = matchMedia('(pointer:coarse)').matches ? 'Tocca le aule colorate \u00b7 pizzica per ingrandire' : 'Clicca le aule colorate \u00b7 usa la rotella per ingrandire';
+  e.style.animation = ''; e.classList.remove('via'); e.hidden = false;
+  tSugg = setTimeout(nascondiSugg, 10000);
+}
+function nascondiSugg(){
+  const e = $('#sugg');
+  if(e.hidden) return;
+  clearTimeout(tSugg);
+  e.style.animation = 'none'; e.classList.add('via');
+  setTimeout(() => { e.hidden = true; }, 450);
+}
+function vista(v){
+  const prima = vistaCorrente;
+  vistaCorrente = v;
+  document.body.dataset.vista = v;
+  $('#inizio').hidden = v !== 'inizio';
+  $('.tavola').inert = v === 'inizio';
+  if(v === 'inizio'){ $('#inizio').scrollTop = 0; nascondiSugg(); }
+  else { adatta(); if(prima !== 'pianta') entra(); }
+  salva();
+}
+function dallaHash(){
+  const id = location.hash.slice(1), s = PER_ID[id];
+  if(s && !s.chiusa){ vista('pianta'); apri(id, true); }
+  else { chiudi(true, id !== 'pianta'); vista(id === 'pianta' ? 'pianta' : 'inizio'); }
+}
+// ---- AVVIO ----------------------------------------------------------------
+function avvia(d){
+  decora();
+  document.querySelectorAll('.room:not(.chiusa)').forEach(g => {
+    const href = g.dataset.href;
+    const azione = href ? () => { window.open(href, '_blank', 'noopener,noreferrer'); } : () => apri(g.dataset.id);
+    if(!href) g.setAttribute('aria-pressed', 'false');
+    g.addEventListener('click', azione);
+    g.addEventListener('keydown', e => {
+      if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); azione(); }
+    });
+  });
+  chiudiBtn.addEventListener('click', () => chiudi());
+  velo.addEventListener('click', e => { if(e.target === velo) chiudi(); });
+  addEventListener('keydown', e => {
+    if(velo.hidden) return;
+    if(e.key === 'Escape') chiudi();
+    if(e.key === 'Tab'){ e.preventDefault(); chiudiBtn.focus(); }
+  });
+  addEventListener('hashchange', dallaHash);
+  $('#apri-pianta').addEventListener('click', () => { vista('pianta'); mostraSugg(); try{ location.hash = 'pianta'; }catch(e){} });
+  $('#indietro').addEventListener('click', () => { chiudi(true, true); vista('inizio'); try{ location.hash = ''; }catch(e){} });
+  collegaGesti();
+  adatta();
+  try{ document.fonts.addEventListener('loadingdone', misuraTutto); }catch(e){}
+  const daLink = location.hash.slice(1);
+  if(daLink) dallaHash();
+  else if(d && PER_ID[d.scelta] && !PER_ID[d.scelta].chiusa){ vista('pianta'); apri(d.scelta, true); }
+  else vista(d && d.vista === 'pianta' ? 'pianta' : 'inizio');
+}
+window.claude?.hot?.ready ? window.claude.hot.ready(avvia) : avvia(window.claude?.hot?.data ?? {});
+</script>
+</body>
+</html>
